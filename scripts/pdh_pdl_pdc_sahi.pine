@@ -36,6 +36,13 @@ if newDay
     dayH := high
     dayL := low
     dayStart := bar_index
+    // keep only the last day's levels: remove the older lines / labels
+    line.delete(lH)
+    line.delete(lL)
+    line.delete(lC)
+    label.delete(bH)
+    label.delete(bL)
+    label.delete(bC)
     if not na(pdh)
         if showPDH
             lH := line.new(bar_index, pdh, bar_index + 1, pdh, color = cH, width = 2)
