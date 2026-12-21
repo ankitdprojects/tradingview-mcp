@@ -1,0 +1,36 @@
+//@version=6
+indicator("ATR + ADX (Sahi)", overlay=false)
+// ATR + ADX (Sahi) — SahiScript build of "ATR + ADX" (scripts/atr_adx.pine).
+// Portable: ADX / DI computed by hand with RMA (no ta.dmi, request.security or timeframe.change).
+
+atrLen  = input.int(14, "ATR length", minval = 1)
+adxLen  = input.int(14, "ADX length", minval = 1)
+diLen   = input.int(14, "DI length", minval = 1)
+adxTrend = input.float(25.0, "ADX trend level", step = 0.5)
+showDI  = input.bool(true, "Show +DI / -DI")
+showATR = input.bool(true, "Show ATR")
+
+// ── ATR ───────────────────────────────────────────────────────────────────
+atr = ta.rma(math.max(high - low, math.max(math.abs(high - nz(close[1], close)), math.abs(low - nz(close[1], close)))), atrLen)
+
+// ── ADX / DI ──────────────────────────────────────────────────────────────
+upMove   = high - nz(high[1], high)
+downMove = nz(low[1], low) - low
+plusDM   = upMove > downMove and upMove > 0 ? upMove : 0.0
+minusDM  = downMove > upMove and downMove > 0 ? downMove : 0.0
+tr       = math.max(high - low, math.max(math.abs(high - nz(close[1], close)), math.abs(low - nz(close[1], close))))
+trS      = ta.rma(tr, diLen)
+pDMs     = ta.rma(plusDM, diLen)
+mDMs     = ta.rma(minusDM, diLen)
+plusDI   = trS == 0 ? 0.0 : 100 * pDMs / trS
+minusDI  = trS == 0 ? 0.0 : 100 * mDMs / trS
+diSum    = plusDI + minusDI
+adx      = ta.rma(diSum == 0 ? 0.0 : 100 * math.abs(plusDI - minusDI) / diSum, adxLen)
+
+// ── Plots ─────────────────────────────────────────────────────────────────
+plot(adx, "ADX", color = adx >= adxTrend ? color.orange : color.gray, linewidth = 2)
+plot(showDI ? plusDI : na, "+DI", color = color.green)
+plot(showDI ? minusDI : na, "-DI", color = color.red)
+hline(adxTrend, "Trend level", color = color.new(color.gray, 50), linestyle = hline.style_dashed)
+// ATR shares the pane: shown as a value in the status line / data window (scale differs from ADX)
+plot(showATR ? atr : na, "ATR", color = color.blue, display = display.status_line + display.data_window)

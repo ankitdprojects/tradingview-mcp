@@ -1,0 +1,70 @@
+//@version=6
+indicator("PDH PDL PDC (Sahi)", overlay=true, max_lines_count=500, max_labels_count=500)
+// PDH PDL PDC (Sahi) — SahiScript build of "PDH PDL PDC" (scripts/pdh_pdl_pdc.pine).
+// Portable: new day detected from the bar's date (no timeframe.change, request.security or xloc.bar_time);
+// lines drawn by bar index. Use on intraday charts.
+
+showPDH = input.bool(true, "Show PDH")
+showPDL = input.bool(true, "Show PDL")
+showPDC = input.bool(true, "Show PDC")
+showLbl = input.bool(true, "Show labels")
+cH = input.color(color.green, "PDH colour")
+cL = input.color(color.red, "PDL colour")
+cC = input.color(color.orange, "PDC colour")
+
+var float dayH = na
+var float dayL = na
+var float dayC = na
+var float pdh = na
+var float pdl = na
+var float pdc = na
+var int dayStart = 0
+var line lH = na
+var line lL = na
+var line lC = na
+var label bH = na
+var label bL = na
+var label bC = na
+
+newDay = bar_index == 0 or dayofmonth != dayofmonth[1] or month != month[1] or year != year[1]
+
+if newDay
+    if not na(dayH)
+        pdh := dayH
+        pdl := dayL
+        pdc := dayC
+    dayH := high
+    dayL := low
+    dayStart := bar_index
+    if not na(pdh)
+        if showPDH
+            lH := line.new(bar_index, pdh, bar_index + 1, pdh, color = cH, width = 2)
+        if showPDL
+            lL := line.new(bar_index, pdl, bar_index + 1, pdl, color = cL, width = 2)
+        if showPDC
+            lC := line.new(bar_index, pdc, bar_index + 1, pdc, color = cC, width = 1, style = line.style_dashed)
+        if showLbl
+            if showPDH
+                bH := label.new(bar_index, pdh, "PDH " + str.tostring(pdh, format.mintick), color = color.new(color.white, 100), textcolor = cH, style = label.style_label_left, size = size.small)
+            if showPDL
+                bL := label.new(bar_index, pdl, "PDL " + str.tostring(pdl, format.mintick), color = color.new(color.white, 100), textcolor = cL, style = label.style_label_left, size = size.small)
+            if showPDC
+                bC := label.new(bar_index, pdc, "PDC " + str.tostring(pdc, format.mintick), color = color.new(color.white, 100), textcolor = cC, style = label.style_label_left, size = size.small)
+else
+    dayH := math.max(dayH, high)
+    dayL := math.min(dayL, low)
+dayC := close
+
+// extend today's lines and move labels to the latest bar
+if not na(lH)
+    line.set_x2(lH, bar_index)
+if not na(lL)
+    line.set_x2(lL, bar_index)
+if not na(lC)
+    line.set_x2(lC, bar_index)
+if not na(bH)
+    label.set_x(bH, bar_index)
+if not na(bL)
+    label.set_x(bL, bar_index)
+if not na(bC)
+    label.set_x(bC, bar_index)
