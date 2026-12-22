@@ -144,15 +144,68 @@ alertcondition(sell,    "SMA SELL", "SMA Signals: SELL {{ticker}} @ {{close}}")
 // SMA trade: stop = slow SMA level (trend failed), floored at minStopAtr below/above entry;
 //            target = entry ± tgtR × stop distance.
 // Lines are dotted, extend to the right while live, and get ✓ / ✗ when hit.
-showTS     = input.bool(false, "Mark target & stop",              group="Targets")
+showTS     = input.bool(true, "Mark target & stop",              group="Targets")
 tgtR       = input.float(1.5, "SMA target T1 (R multiple; recommended 1.5 intraday, 3 daily)", step=0.5, group="Targets")
 tgtR2      = input.float(3.0, "SMA target T2 (R multiple)", step=0.5, group="Targets")
 tgtR3      = input.float(4.5, "SMA target T3 (R multiple)", step=0.5, group="Targets")
 minStopAtr = input.float(0.5, "Min stop distance (ATR)", step=0.1, group="Targets")
 maxLive    = input.int(2, "Max trades kept on screen", minval=1, maxval=20, group="Targets")
-sellTS     = input.bool(false, "Also mark target / stop for SELL signals (off = buy-only trading)", group="Targets")
+sellTS     = input.bool(true, "Also mark target / stop for SELL signals (off = buy-only trading)", group="Targets")
 
 atr14 = ta.atr(14)
+
+// ── Next support / resistance target (2026-12-22) ────────────────────────
+// Sweep and wick trades aim just before the next unbroken swing level; the signal is skipped when that level
+// is closer than the stop. With no level ahead the target is tgtR x risk. Supertrend keeps tgtR x risk.
+grpSR    = "Support / resistance target"
+srOn     = input.bool(true, "Sweep + wick: target = next support / resistance", group = grpSR)
+srSkip   = input.bool(true, "Skip the signal when that level is closer than the stop", group = grpSR)
+srPiv    = input.int(10, "Swing length for the levels", minval = 3, maxval = 50, group = grpSR)
+srBuf    = input.float(0.05, "Target sits this far before the level (ATR x)", step = 0.05, minval = 0, group = grpSR)
+sweep60  = input.bool(true, "Sweep signals on the 1-hour chart", group = grpSR)
+dayEndOn = input.bool(true, "Clear intraday target / stop at the next session", group = grpSR)
+srPh = ta.pivothigh(high, srPiv, srPiv)
+srPl = ta.pivotlow(low,  srPiv, srPiv)
+var float[] srR = array.new_float(), var float[] srS = array.new_float()     // unbroken levels, nearest first
+if not na(srPh)
+    array.push(srR, srPh)
+    array.sort(srR, order.ascending)
+if not na(srPl)
+    array.push(srS, srPl)
+    array.sort(srS, order.descending)
+while array.size(srR) > 0
+    if array.get(srR, 0) >= close
+        break
+    array.shift(srR)
+while array.size(srS) > 0
+    if array.get(srS, 0) <= close
+        break
+    array.shift(srS)
+float srNextR = na, float srNextS = na
+if array.size(srR) > 0
+    srNextR := array.get(srR, 0)
+if array.size(srS) > 0
+    srNextS := array.get(srS, 0)
+// target price for a trade with this stop; na = level too close, skip the signal
+srTarget(bool isLong, float stopPx) =>
+    risk = math.abs(close - stopPx)
+    lvl  = isLong ? srNextR : srNextS
+    float t = isLong ? close + risk * tgtR : close - risk * tgtR
+    if srOn and not na(lvl)
+        near = isLong ? lvl - atr14 * srBuf : lvl + atr14 * srBuf
+        dist = isLong ? near - close : close - near
+        if dist >= risk
+            t := near
+        else if srSkip
+            t := na
+        else if dist > 0
+            t := near
+    t
+swStopL = math.min(low,  close - atr14 * minStopAtr)
+swStopS = math.max(high, close + atr14 * minStopAtr)
+srTgtL  = srTarget(true,  swStopL)
+srTgtS  = srTarget(false, swStopS)
+
 var line[]  tLn = array.new_line(),  var line[]  sLn = array.new_line()
 var label[] tLb = array.new_label(), var label[] sLb = array.new_label()
 var float[] tPx = array.new_float(), var float[] sPx = array.new_float()
@@ -214,8 +267,8 @@ newTrade(bool isLong, float stopPx, float tgtPx, float t2In = na, float t3In = n
         array.push(t3Ln, line.new(bar_index, tgt3Px, bar_index + 1, tgt3Px, color=color.new(col, 50), style=line.style_dotted, width=1))
         array.push(sLn, line.new(bar_index, stopPx, bar_index + 1, stopPx, color=color.new(#ff1744, 0), style=line.style_dotted, width=2))
         array.push(tLb, label.new(bar_index + 1, tgtPx, "T1 " + str.tostring(tgtPx, format.mintick), style=label.style_label_left, color=color.new(col, 100), textcolor=col, size=size.small))
-        array.push(t2Lb, label.new(bar_index + 1, tgt2Px, "T2 " + str.tostring(tgt2Px, format.mintick), style=label.style_label_left, color=color.new(col, 100), textcolor=col, size=size.small))
-        array.push(t3Lb, label.new(bar_index + 1, tgt3Px, "T3 " + str.tostring(tgt3Px, format.mintick), style=label.style_label_left, color=color.new(col, 100), textcolor=col, size=size.small))
+        array.push(t2Lb, label.new(bar_index + 1, tgt2Px, tgt2Px == tgtPx ? "" : "T2 " + str.tostring(tgt2Px, format.mintick), style=label.style_label_left, color=color.new(col, 100), textcolor=col, size=size.small))
+        array.push(t3Lb, label.new(bar_index + 1, tgt3Px, tgt3Px == tgtPx ? "" : "T3 " + str.tostring(tgt3Px, format.mintick), style=label.style_label_left, color=color.new(col, 100), textcolor=col, size=size.small))
         array.push(sLb, label.new(bar_index + 1, stopPx, "SL " + str.tostring(stopPx, format.mintick), style=label.style_label_left, color=color.new(#ff1744, 100), textcolor=#ff1744, size=size.small))
         fibMark(fibTgtOn ? fibLevel(isLong, 1) : na, tgtPx,  "Fib T1", #ffb300)
         fibMark(fibTgtOn ? fibLevel(isLong, 2) : na, tgt2Px, "Fib T2", #ffb300)
@@ -237,6 +290,11 @@ closeTrade(int i) =>
     if array.size(fLn) >= (i + 1) * 4
         for k = 3 to 0
             line.delete(array.remove(fLn, i * 4 + k)), label.delete(array.remove(fLb, i * 4 + k))
+
+// intraday trades end with the session
+if dayEndOn and f15NewSess and timeframe.in_seconds() <= 3600 and array.size(tPx) > 0
+    for i = array.size(tPx) - 1 to 0
+        closeTrade(i)
 
 if showTS
     if buy
@@ -304,18 +362,16 @@ if not na(sPl)
 // Liquidity sweeps: wick through the last swing, close back inside (the swing must be older than this bar)
 swTrL = not sweepTr or na(trend) or close > trend
 swTrS = not sweepTr or na(trend) or close < trend
-sweepLo = sweepOn and gateL and f15SwL and not is60 and not na(sL) and bar_index > sLbar + smcPiv and low < sL and close > sL and close > open and swTrL
-sweepHi = sweepOn and gateS and f15SwS and not is60 and not na(sH) and bar_index > sHbar + smcPiv and high > sH and close < sH and close < open and swTrS
+sweepLo = sweepOn and gateL and f15SwL and (not is60 or sweep60) and not na(srTgtL) and not na(sL) and bar_index > sLbar + smcPiv and low < sL and close > sL and close > open and swTrL
+sweepHi = sweepOn and gateS and f15SwS and (not is60 or sweep60) and not na(srTgtS) and not na(sH) and bar_index > sHbar + smcPiv and high > sH and close < sH and close < open and swTrS
 if showLbl and sweepLo
     label.new(bar_index, low - atr14 * lblGap, "BUY\nsweep", style = label.style_label_up, color = color.new(#00c853, 0), textcolor = color.black, size = size.small, tooltip = "BUY\nsweep")
 if showLbl and sweepHi
     label.new(bar_index, high + atr14 * lblGap, "SELL\nsweep", style = label.style_label_down, color = color.new(#ff1744, 0), textcolor = color.white, size = size.small, tooltip = "SELL\nsweep")
 if showTS and sweepLo
-    sp = math.min(low, close - atr14 * minStopAtr)
-    newTrade(true, sp, close + (close - sp) * tgtR)
+    newTrade(true, swStopL, srTgtL, srTgtL, srTgtL)
 if showTS and sweepHi
-    sp = math.max(high, close + atr14 * minStopAtr)
-    newTrade(false, sp, close - (sp - close) * tgtR)
+    newTrade(false, swStopS, srTgtS, srTgtS, srTgtS)
 alertcondition(sweepLo, "SWEEP BUY",  "SMA Signals: liquidity sweep BUY {{ticker}} @ {{close}}")
 alertcondition(sweepHi, "SWEEP SELL", "SMA Signals: liquidity sweep SELL {{ticker}} @ {{close}}")
 
@@ -504,16 +560,16 @@ wkLower  = math.min(open, close) - low
 wkUpper  = high - math.max(open, close)
 wkTf     = wkOn and (is15 or is60 or wkAllTf) and not is1m and sigOK and blkL and rsiL
 wkTfS    = wkOn and (is15 or is60 or wkAllTf) and not is1m and sigOK and blkS and rsiS
-wkBuy  = wkTf  and wkRange > 0 and wkLower >= wkBody * wkRatio and wkLower >= wkRange * wkPct and low <= wkMean - atr14 * wkAtr and close < wkMean
-wkSell = wkTfS and wkRange > 0 and wkUpper >= wkBody * wkRatio and wkUpper >= wkRange * wkPct and high >= wkMean + atr14 * wkAtr and close > wkMean
+wkBuy  = wkTf  and (not srOn or not na(srTgtL)) and wkRange > 0 and wkLower >= wkBody * wkRatio and wkLower >= wkRange * wkPct and low <= wkMean - atr14 * wkAtr and close < wkMean
+wkSell = wkTfS and (not srOn or not na(srTgtS)) and wkRange > 0 and wkUpper >= wkBody * wkRatio and wkUpper >= wkRange * wkPct and high >= wkMean + atr14 * wkAtr and close > wkMean
 if showLbl and wkBuy
     label.new(bar_index, low - atr14 * lblGap, "BUY\nwick", style = label.style_label_up, color = color.new(#00c853, 0), textcolor = color.black, size = size.small, tooltip = "BUY\nwick")
 if showLbl and wkSell
     label.new(bar_index, high + atr14 * lblGap, "SELL\nwick", style = label.style_label_down, color = color.new(#ff1744, 0), textcolor = color.white, size = size.small, tooltip = "SELL\nwick")
 if showTS and wkBuy
-    newTrade(true,  math.min(low, close - atr14 * minStopAtr), wkMean)
+    newTrade(true,  swStopL, srOn ? srTgtL : wkMean, srOn ? srTgtL : na, srOn ? srTgtL : na)
 if showTS and wkSell
-    newTrade(false, math.max(high, close + atr14 * minStopAtr), wkMean)
+    newTrade(false, swStopS, srOn ? srTgtS : wkMean, srOn ? srTgtS : na, srOn ? srTgtS : na)
 alertcondition(wkBuy,  "WICK BUY",  "SMA Signals: wick rejection BUY {{ticker}} @ {{close}}")
 alertcondition(wkSell, "WICK SELL", "SMA Signals: wick rejection SELL {{ticker}} @ {{close}}")
 
