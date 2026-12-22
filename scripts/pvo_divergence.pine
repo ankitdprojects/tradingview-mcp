@@ -1,0 +1,82 @@
+//@version=6
+// PVO Divergence Markers — non-repainting build
+// With "No repaint" on, a Buy / Sell / Exit is decided only when its candle closes, so a marker never disappears.
+// The stop shown during a candle was fixed at the close of the candle before it.
+indicator("PVO Divergence (No Repaint)", overlay=true)
+
+noRepaint = input.bool(true, "No repaint: signals only after the candle closes")
+buyOnly   = input.bool(true, "Buy signals only (for call / put option charts)")
+holdMin   = input.int(15, "Exit after this many minutes", minval=1)
+dayEnd    = input.bool(true, "Close trades at 3:30 pm (NSE / BSE)")
+
+fastPvo = input.int(12, "PVO Fast Length", minval=1)
+slowPvo = input.int(26, "PVO Slow Length", minval=1)
+sigPvo  = input.int(9, "PVO Signal Length", minval=1)
+
+pvoFastEma = ta.ema(volume, fastPvo)
+pvoSlowEma = ta.ema(volume, slowPvo)
+pvoLine = pvoSlowEma != 0 ? ((pvoFastEma - pvoSlowEma) / pvoSlowEma) * 100 : 0.0
+pvoSig = ta.ema(pvoLine, sigPvo)
+pvoHist = pvoLine - pvoSig
+
+pvoDarkGreen = pvoHist >= 0 and pvoHist > pvoHist[1]
+pvoDarkRed   = pvoHist < 0 and pvoHist < pvoHist[1]
+
+barOK = not noRepaint or barstate.isconfirmed
+
+// a signal whose stop would be on the wrong side of the entry is skipped
+longSignal  = barOK and close > open and pvoDarkRed and close > low[1]
+shortSignal = barOK and not buyOnly and close < open and pvoDarkGreen and close < high[1]
+
+var int inTrade = 0
+var int entryBar = 0
+var float entryPrice = na
+var float stopLoss = na
+var float initialRisk = na
+var bool slTrailed = false
+
+timeframeMinutes = timeframe.isintraday ? timeframe.multiplier : 1
+maxBars = math.max(1, math.floor(holdMin / timeframeMinutes))
+
+// last candle of the NSE / BSE day: close any trade, take no new one
+lastCandle = dayEnd and timeframe.isintraday and hour(time, "Asia/Kolkata") * 60 + minute(time, "Asia/Kolkata") + timeframeMinutes >= 930
+
+bool exitSignal = false
+bool longEntry  = false
+bool shortEntry = false
+
+// levels in force during this candle (for the plots)
+showLevels = inTrade != 0
+lineEntry  = entryPrice
+lineStop   = stopLoss
+lineTrig   = slTrailed ? na : entryPrice + inTrade * initialRisk
+
+// 1) manage an open trade, starting with the candle AFTER the entry: old stop first, then the 1:1 trail
+if barOK and inTrade != 0 and bar_index > entryBar
+    hitStop = inTrade == 1 ? low <= stopLoss : high >= stopLoss
+    if hitStop or bar_index - entryBar >= maxBars or lastCandle
+        exitSignal := true
+        inTrade := 0
+    else if not slTrailed and (inTrade == 1 ? high >= entryPrice + initialRisk : low <= entryPrice - initialRisk)
+        stopLoss := entryPrice
+        slTrailed := true
+
+// 2) new entry at this candle's close
+if inTrade == 0 and not exitSignal and not lastCandle
+    if longSignal or shortSignal
+        inTrade := longSignal ? 1 : -1
+        entryBar := bar_index
+        entryPrice := close
+        stopLoss := longSignal ? low[1] : high[1]
+        initialRisk := math.abs(entryPrice - stopLoss)
+        slTrailed := false
+        longEntry := longSignal
+        shortEntry := shortSignal
+
+plotshape(longEntry, title="Long Entry", style=shape.triangleup, location=location.belowbar, color=color.green, size=size.small, text="Buy")
+plotshape(shortEntry, title="Short Entry", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small, text="Sell")
+plotshape(exitSignal, title="Exit Marker", style=shape.xcross, location=location.abovebar, color=color.orange, size=size.tiny, text="Exit")
+
+plot(showLevels ? lineEntry : na, "Entry Level", color=color.blue, style=plot.style_linebr)
+plot(showLevels ? lineStop : na, "Active SL", color=color.red, style=plot.style_linebr)
+plot(showLevels ? lineTrig : na, "1:1 Trail Trigger", color=color.purple, style=plot.style_linebr)
