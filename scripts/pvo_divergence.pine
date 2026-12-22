@@ -8,6 +8,7 @@ noRepaint = input.bool(true, "No repaint: signals only after the candle closes")
 buyOnly   = input.bool(true, "Buy signals only (for call / put option charts)")
 holdMin   = input.int(15, "Exit after this many minutes", minval=1)
 dayEnd    = input.bool(true, "Close trades at 3:30 pm (NSE / BSE)")
+markGap   = input.float(1.0, "Gap between candle and Buy / Sell marker", minval=0, step=0.25)
 
 fastPvo = input.int(12, "PVO Fast Length", minval=1)
 slowPvo = input.int(26, "PVO Slow Length", minval=1)
@@ -73,8 +74,13 @@ if inTrade == 0 and not exitSignal and not lastCandle
         longEntry := longSignal
         shortEntry := shortSignal
 
-plotshape(longEntry, title="Long Entry", style=shape.triangleup, location=location.belowbar, color=color.green, size=size.small, text="Buy")
-plotshape(shortEntry, title="Short Entry", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small, text="Sell")
+// marker distance from the candle, in average candle sizes
+gapSize = markGap * nz(ta.atr(14), high - low)
+buyPos  = longEntry ? low - gapSize : na
+sellPos = shortEntry ? high + gapSize : na
+
+plotshape(buyPos, title="Long Entry", style=shape.triangleup, location=location.absolute, color=color.green, size=size.small, text="Buy")
+plotshape(sellPos, title="Short Entry", style=shape.triangledown, location=location.absolute, color=color.red, size=size.small, text="Sell")
 plotshape(exitSignal, title="Exit Marker", style=shape.xcross, location=location.abovebar, color=color.orange, size=size.tiny, text="Exit")
 
 plot(showLevels ? lineEntry : na, "Entry Level", color=color.blue, style=plot.style_linebr)
