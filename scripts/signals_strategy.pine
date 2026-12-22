@@ -52,7 +52,7 @@ f15EmS = not is15 or f15StDir > 0
 f15StL = not is15 or f15Adx >= 20            // Supertrend flip only with ADX ≥ 20 (default already 20)
 f15StS = f15StL
 smaSigOn  = input.bool(true, "SMA 50/200 cross BUY / SELL signals", group = "Display")
-sma1mOnly = input.bool(true, "SMA 50/200 cross signals only on the 1-minute chart", group = "Display")
+sma1mOnly = input.bool(false, "SMA 50/200 cross signals only on the 1-minute chart", group = "Display")
 // (2026-10-29) the 1-minute chart shows no 1-minute signals — only the 5min / 15min / 30min labels
 smaTfOK   = smaSigOn and (not sma1mOnly or is1m) and not is1m
 alerts    = input.bool(true, "Enable alerts")
@@ -113,7 +113,7 @@ rsiLen   = input.int(14,  "RSI length", minval = 2,                 group = grpR
 rsiGuard = input.bool(true, "Guard: no BUY above / no SELL below",  group = grpRSI)
 rsiHi    = input.int(70,  "Overbought", minval = 50, maxval = 100,  group = grpRSI)
 rsiLo    = input.int(30,  "Oversold",   minval = 0,  maxval = 50,   group = grpRSI)
-rsiDivOn = input.bool(false, "RSI divergence BUY / SELL",           group = grpRSI)
+rsiDivOn = input.bool(true, "RSI divergence BUY / SELL",           group = grpRSI)
 rsiDivPv = input.int(5,   "Divergence pivot length", minval = 2,    group = grpRSI)
 rsi      = ta.rsi(close, rsiLen)
 rsiL     = not rsiGuard or rsi < rsiHi
@@ -410,7 +410,7 @@ if showTS and stFlipDn
 grpEM    = "50 EMA touch"
 emOn     = input.bool(true, "Show 50 EMA",                     group = grpEM)
 emLen    = input.int(50,    "EMA length", minval = 2,          group = grpEM)
-emSigOn  = input.bool(false, "BUY / SELL on touch and go",    group = grpEM)
+emSigOn  = input.bool(true, "BUY / SELL on touch and go",    group = grpEM)
 emSlope  = input.int(5,     "EMA must be rising / falling over N bars", minval = 1, group = grpEM)
 emTol    = input.float(0.1, "Touch tolerance (ATR x)", step = 0.05, minval = 0, group = grpEM)
 emCol    = input.color(#ffeb3b, "EMA colour",                  group = grpEM)
@@ -421,8 +421,8 @@ emUp     = ema50 > ema50[emSlope]
 emDn     = ema50 < ema50[emSlope]
 emTouchL = low  <= ema50 + atr14 * emTol
 emTouchS = high >= ema50 - atr14 * emTol
-emBuy  = emOn and emSigOn and gateL and f15EmL and not is60 and emUp and emTouchL and close > ema50 and close > open and close[1] > ema50[1]
-emSell = emOn and emSigOn and gateS and f15EmS and not is60 and emDn and emTouchS and close < ema50 and close < open and close[1] < ema50[1]
+emBuy  = emOn and emSigOn and gateL and f15EmL and emUp and emTouchL and close > ema50 and close > open and close[1] > ema50[1]
+emSell = emOn and emSigOn and gateS and f15EmS and emDn and emTouchS and close < ema50 and close < open and close[1] < ema50[1]
 emBuy  := emBuy  and not emBuy[1]
 emSell := emSell and not emSell[1]
 if showLbl and emBuy
@@ -447,11 +447,11 @@ divBuy  = false
 divSell = false
 if not na(rPl)
     rsiAt = rsi[rsiDivPv]
-    divBuy := rsiDivOn and not is15 and not is60 and not na(dLo1) and rPl < dLo1 and rsiAt > dLoR1 and rsiAt < 50 and gateL
+    divBuy := rsiDivOn and not na(dLo1) and rPl < dLo1 and rsiAt > dLoR1 and rsiAt < 50 and gateL
     dLo1 := rPl, dLoR1 := rsiAt
 if not na(rPh)
     rsiAt = rsi[rsiDivPv]
-    divSell := rsiDivOn and not is15 and not is60 and not na(dHi1) and rPh > dHi1 and rsiAt < dHiR1 and rsiAt > 50 and gateS
+    divSell := rsiDivOn and not na(dHi1) and rPh > dHi1 and rsiAt < dHiR1 and rsiAt > 50 and gateS
     dHi1 := rPh, dHiR1 := rsiAt
 if showLbl and divBuy
     label.new(bar_index - rsiDivPv, low[rsiDivPv] - atr14 * lblGap, "BUY\nRSI div", style = label.style_label_up, color = color.new(#00c853, 0), textcolor = color.black, size = size.small, tooltip = "BUY\nRSI div")
@@ -471,7 +471,7 @@ if showTS and divSell
 // Shown on the 1-minute chart by default; switch "Also on higher timeframes" to use it elsewhere.
 grpWK    = "Wick rejection"
 wkOn     = input.bool(true,  "Wick rejection BUY / SELL",          group = grpWK)
-wkAllTf  = input.bool(false, "Also on higher timeframes",           group = grpWK)
+wkAllTf  = input.bool(true, "Also on higher timeframes",           group = grpWK)
 wkLen    = input.int(20,     "Mean (SMA length)", minval = 5,       group = grpWK)
 wkAtr    = input.float(1.0,  "Stretch from mean (ATR x)", step = 0.25, minval = 0, group = grpWK)
 wkRatio  = input.float(2.0,  "Wick ≥ body x", step = 0.5, minval = 1, group = grpWK)
@@ -497,18 +497,33 @@ if showTS and wkSell
 // ── Backtest orders ──────────────────────────────────────────────────────
 // Enter at the signal bar's close, one position at a time. Exit at the stop, the target, an opposite signal, or the
 // session's last bar (15:30 IST). Commission 0.02% per side stands in for costs and slippage.
-btPick = input.string("All", "Signal to test", options = ["All", "Sweep", "Wick", "Supertrend"], group = "Backtest")
+btPick = input.string("All", "Signal to test", options = ["All", "Sweep", "Wick", "Supertrend", "SMA 9/21", "SMA 50/200", "EMA 50 touch", "RSI divergence"], group = "Backtest")
 btSw = btPick == "All" or btPick == "Sweep"
-btWk = btPick == "All" or btPick == "Wick"
+btWk = (btPick == "All" and (is15 or is60)) or btPick == "Wick"      // "All" = the signals switched on in the indicator
 btSt = btPick == "All" or btPick == "Supertrend"
-btL  = (btSw and sweepLo) or (btSt and stFlipUp) or (btWk and wkBuy)
-btS  = (btSw and sweepHi) or (btSt and stFlipDn) or (btWk and wkSell)
-btStL = btSt and stFlipUp and not (btSw and sweepLo)
-btStS = btSt and stFlipDn and not (btSw and sweepHi)
-btSpL = btStL ? math.min(stLine, close - atr14 * minStopAtr) : swStopL
-btSpS = btStS ? math.max(stLine, close + atr14 * minStopAtr) : swStopS
-btTpL = btStL ? close + (close - btSpL) * tgtR : srOn or (btSw and sweepLo) ? srTgtL : wkMean
-btTpS = btStS ? close - (btSpS - close) * tgtR : srOn or (btSw and sweepHi) ? srTgtS : wkMean
+btF9  = ta.sma(close, 9), btS21 = ta.sma(close, 21)
+btXUp = ta.crossover(btF9, btS21), btXDn = ta.crossunder(btF9, btS21)
+bt9L  = btPick == "SMA 9/21" and btXUp and close > btF9 and close > btS21 and gateL
+bt9S  = btPick == "SMA 9/21" and btXDn and close < btF9 and close < btS21 and gateS
+bt50L = btPick == "SMA 50/200" and buy
+bt50S = btPick == "SMA 50/200" and sell
+btEmL = btPick == "EMA 50 touch" and emBuy
+btEmS = btPick == "EMA 50 touch" and emSell
+btDvL = btPick == "RSI divergence" and divBuy
+btDvS = btPick == "RSI divergence" and divSell
+btSwL = btSw and sweepLo, btSwS = btSw and sweepHi
+btStL = btSt and stFlipUp and not btSwL
+btStS = btSt and stFlipDn and not btSwS
+btWkL = btWk and wkBuy, btWkS = btWk and wkSell
+btL   = btSwL or btStL or btWkL or bt9L or bt50L or btEmL or btDvL
+btS   = btSwS or btStS or btWkS or bt9S or bt50S or btEmS or btDvS
+btRwL = btStL ? stLine : bt9L ? btS21 : bt50L ? slow : btDvL ? low[rsiDivPv]  : low
+btRwS = btStS ? stLine : bt9S ? btS21 : bt50S ? slow : btDvS ? high[rsiDivPv] : high
+btSpL = math.min(btRwL, close - atr14 * minStopAtr)
+btSpS = math.max(btRwS, close + atr14 * minStopAtr)
+// sweep and wick aim at the next support / resistance; the others at tgtR x risk
+btTpL = btSwL ? srTgtL : btWkL and not btStL ? (srOn ? srTgtL : wkMean) : close + (close - btSpL) * tgtR
+btTpS = btSwS ? srTgtS : btWkS and not btStS ? (srOn ? srTgtS : wkMean) : close - (btSpS - close) * tgtR
 btLast = timeframe.in_seconds() <= 3600 and hour(time, "Asia/Kolkata") * 60 + minute(time, "Asia/Kolkata") + timeframe.in_seconds() / 60 >= 930
 var float btSp = na, var float btTp = na
 if btL and not btLast and strategy.position_size <= 0
