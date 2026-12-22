@@ -1,0 +1,168 @@
+//@version=6
+// VCP — Volatility Contraction Pattern
+// A stock in an uptrend rests in a series of pullbacks, each one shallower than the last (T1 > T2 > T3 ...),
+// with rising lows and drying volume. The breakout line is the high of the last pullback, the stop its low.
+// Swings are confirmed "Swing length" bars late, so a pattern appears that many bars after its last low.
+indicator("VCP Pattern", overlay = true, max_lines_count = 300, max_labels_count = 300)
+
+grpP    = "Pattern"
+pvLen   = input.int(5, "Swing length (bars each side)", minval = 2, maxval = 30, group = grpP)
+minT    = input.int(2, "Minimum pullbacks", minval = 2, maxval = 6, group = grpP)
+shrink  = input.float(0.75, "Each pullback at most this part of the one before", step = 0.05, minval = 0.3, maxval = 1.0, group = grpP)
+firstAt = input.float(4.0, "First pullback at least (ATR x)", step = 0.5, minval = 0, group = grpP)
+lastMax = input.float(12.0, "Last pullback at most (%)", step = 1, minval = 0.1, group = grpP)
+hiTol   = input.float(3.0, "Highs may exceed the one before by (%)", step = 0.5, minval = 0, group = grpP)
+waitMax = input.int(60, "Drop the pattern after this many bars without a breakout", minval = 5, group = grpP)
+grpT    = "Trend and volume"
+trendOn = input.bool(true, "Only in an uptrend (price above SMA 50 and 200, SMA 50 above 200)", group = grpT)
+volMult = input.float(1.4, "Strong breakout volume (x 50-bar average)", step = 0.1, minval = 1, group = grpT)
+grpD    = "Display"
+keepOld = input.int(3, "Finished patterns kept on the chart", minval = 0, maxval = 20, group = grpD)
+showTb  = input.bool(true, "Show status box", group = grpD)
+colP    = input.color(#ffb300, "Pattern colour", group = grpD)
+colB    = input.color(#00c853, "Breakout colour", group = grpD)
+colS    = input.color(#ff1744, "Stop colour", group = grpD)
+
+atr   = ta.atr(14)
+s50   = ta.sma(close, 50)
+s200  = ta.sma(close, 200)
+vAvg  = ta.sma(nz(volume), 50)
+vFast = ta.sma(nz(volume), 10)
+hasV  = nz(vAvg) > 0
+up    = not trendOn or ((na(s50) or close > s50) and (na(s200) or close > s200) and (na(s50) or na(s200) or s50 > s200))
+
+// ── Alternating swing highs / lows ────────────────────────────────────────
+var float[] zP = array.new_float(), var int[] zB = array.new_int(), var int[] zD = array.new_int()   // price, bar, +1 high / -1 low
+addSwing(float p, int b, int d) =>
+    n = array.size(zP)
+    bool changed = true
+    if n > 0 and array.get(zD, n - 1) == d
+        better = d == 1 ? p > array.get(zP, n - 1) : p < array.get(zP, n - 1)
+        if better
+            array.set(zP, n - 1, p)
+            array.set(zB, n - 1, b)
+        changed := better
+    else
+        array.push(zP, p)
+        array.push(zB, b)
+        array.push(zD, d)
+        if n + 1 > 16
+            array.shift(zP)
+            array.shift(zB)
+            array.shift(zD)
+    changed
+ph = ta.pivothigh(high, pvLen, pvLen)
+pl = ta.pivotlow(low, pvLen, pvLen)
+bool newLow = false
+if not na(ph)
+    addSwing(ph, bar_index - pvLen, 1)
+if not na(pl)
+    newLow := addSwing(pl, bar_index - pvLen, -1)
+
+// ── State of the current pattern ──────────────────────────────────────────
+var int   st = 0                       // 0 none, 1 waiting for the breakout
+var float pvt = na, var float stp = na // breakout line, stop
+var int   seen = 0, var int nT = 0
+var float dFirst = na, var float dLast = na
+var bool  dry = false
+var line[] curL = array.new_line(), var label[] curT = array.new_label()      // drawings of the current pattern
+var line[] oldL = array.new_line(), var label[] oldT = array.new_label()      // finished patterns
+var int[]  oldNL = array.new_int(), var int[] oldNT = array.new_int()
+var line pLn = na, var line sLn = na
+
+wipe() =>
+    while array.size(curL) > 0
+        line.delete(array.pop(curL))
+    while array.size(curT) > 0
+        label.delete(array.pop(curT))
+    0
+archive() =>
+    array.push(oldNL, array.size(curL))
+    array.push(oldNT, array.size(curT))
+    while array.size(curL) > 0
+        array.push(oldL, array.shift(curL))
+    while array.size(curT) > 0
+        array.push(oldT, array.shift(curT))
+    while array.size(oldNL) > keepOld
+        a = array.shift(oldNL)
+        b = array.shift(oldNT)
+        if a > 0
+            for i = 1 to a
+                line.delete(array.shift(oldL))
+        if b > 0
+            for i = 1 to b
+                label.delete(array.shift(oldT))
+    0
+
+// ── Look for a pattern each time a new swing low is confirmed ─────────────
+n = array.size(zP)
+if newLow and barstate.isconfirmed and n >= 2 * minT and up
+    int k = n - 1                      // index of the last low; its high is k - 1
+    int cnt = 1
+    float hK = array.get(zP, k - 1)
+    float lK = array.get(zP, k)
+    float dK = (hK - lK) / hK * 100
+    float dl = dK
+    float lastH = hK
+    float lastL = lK
+    int first = k - 1
+    while k - 3 >= 0 and cnt < 6
+        h0 = array.get(zP, k - 3)
+        l0 = array.get(zP, k - 2)
+        d0 = (h0 - l0) / h0 * 100
+        ok = dK > 0 and h0 > l0 and hK > l0 and dK <= d0 * shrink and lK >= l0 and hK <= h0 * (1 + hiTol / 100) and hK >= l0 + (h0 - l0) * 0.5
+        if not ok
+            break
+        k := k - 2
+        cnt := cnt + 1
+        first := k - 1
+        hK := h0
+        lK := l0
+        dK := d0
+    bigEnough = hK - lK >= atr * firstAt
+    if cnt >= minT and bigEnough and dl > 0 and dl <= lastMax and close > lastL
+        wipe()
+        st := 1
+        seen := bar_index
+        nT := cnt
+        dFirst := dK
+        dLast := dl
+        pvt := lastH
+        stp := lastL
+        dry := hasV and vFast < vAvg
+        for j = first to n - 2
+            array.push(curL, line.new(array.get(zB, j), array.get(zP, j), array.get(zB, j + 1), array.get(zP, j + 1), color = colP, width = 2))
+        for j = 0 to cnt - 1
+            hi = array.get(zP, first + 2 * j)
+            lo = array.get(zP, first + 2 * j + 1)
+            array.push(curT, label.new(array.get(zB, first + 2 * j + 1), lo, "T" + str.tostring(j + 1) + "  -" + str.tostring((hi - lo) / hi * 100, "#.##") + "%", style = label.style_label_up, color = color.new(colP, 20), textcolor = color.black, size = size.small))
+        pLn := line.new(array.get(zB, n - 2), pvt, bar_index + 1, pvt, color = colB, width = 2, style = line.style_dashed)
+        sLn := line.new(array.get(zB, n - 1), stp, bar_index + 1, stp, color = colS, width = 1, style = line.style_dashed)
+        array.push(curL, pLn)
+        array.push(curL, sLn)
+
+// ── Follow it: breakout, failure or timeout ───────────────────────────────
+bool vcpBreak = false
+bool vcpFail  = false
+if st == 1
+    line.set_x2(pLn, bar_index + 1)
+    line.set_x2(sLn, bar_index + 1)
+    if barstate.isconfirmed
+        if close > pvt
+            vcpBreak := true
+            strong = hasV and volume >= vAvg * volMult
+            array.push(curT, label.new(bar_index, low - atr * 0.6, "VCP breakout" + (hasV ? (strong ? "\nstrong volume" : "\nweak volume") : ""), style = label.style_label_up, color = colB, textcolor = color.black, size = size.normal))
+            archive()
+            st := 0
+        else if close < stp or bar_index - seen > waitMax
+            vcpFail := true
+            wipe()
+            st := 0
+
+// ── Status box ────────────────────────────────────────────────────────────
+var table tb = table.new(position.top_right, 1, 1)
+if showTb and barstate.islast
+    txt = st == 1 ? "VCP: " + str.tostring(nT) + " pullbacks (" + str.tostring(dFirst, "#.#") + "% to " + str.tostring(dLast, "#.#") + "%)\nBreakout above " + str.tostring(pvt, format.mintick) + "\nStop " + str.tostring(stp, format.mintick) + (hasV ? (dry ? "\nVolume drying up" : "\nVolume not drying up") : "") : "No VCP right now"
+    table.cell(tb, 0, 0, txt, text_color = color.white, bgcolor = color.new(st == 1 ? colB : color.gray, 55), text_size = size.small, text_halign = text.align_left)
+
+alertcondition(vcpBreak, "VCP breakout", "VCP breakout on {{ticker}} @ {{close}}")
