@@ -1,5 +1,5 @@
 //@version=6
-// SMA 50/200 Signals: the Signals (Sahi) code with only the SMA 50/200 cross switched on. Use on the 5 min chart.
+// SMA 50/200 Signals: the Signals (Sahi) code with only the SMA 50/200 cross switched on. Use on the 5 min chart, or on 1 min (it shows the 5 min signals there).
 // Signals (Sahi) — SahiScript build of "Signals": the higher-timeframe sections (HTF labels, 5m cross,
 // 5m wick, 15m set, 5m keep-list, 60m set) need request.security and are left out; every signal family
 // fires on the chart's own timeframe instead. Like "Signals", nothing fires on the 1-minute chart itself
@@ -130,8 +130,142 @@ confOK_S  = not confirm or (close < fast and close < slow)
 
 gateL = sigOK and othersOK and blkL and rsiL and (not trendAll or na(slow) or close > slow)
 gateS = sigOK and othersOK and blkS and rsiS and (not trendAll or na(slow) or close < slow)
-buy  = upCross   and trendOK_L and confOK_L and sigOK and blkL and rsiL and smaTfOK
-sell = downCross and trendOK_S and confOK_S and sigOK and blkS and rsiS and smaTfOK
+// ── 5 min signals on the 1 min chart ─────────────────────────────────────
+// On a 1 min chart the 5 min candles are built here from the 1 min candles, and the SMA 50/200 signal, its filters,
+// stop and targets are worked out on them. Every other timeframe uses the chart's own candles as before.
+use5 = timeframe.in_seconds() == 60
+m5Bucket = math.floor(time / 300000)
+var float m5Id = na
+var float m5H = na
+var float m5L = na
+var float m5C = na
+var bool  m5Done = true
+bool  m5Step = false
+float h5 = na
+float l5 = na
+float c5 = na
+if use5
+    // the last minute of the previous 5 min candle had no trades: finish that candle now
+    if not m5Done and m5Bucket != m5Id
+        m5Step := true
+        h5 := m5H
+        l5 := m5L
+        c5 := m5C
+        m5Done := true
+    if na(m5Id) or m5Bucket != m5Id
+        m5Id := m5Bucket
+        m5H := high
+        m5L := low
+        m5C := close
+        m5Done := false
+    else
+        m5H := math.max(m5H, high)
+        m5L := math.min(m5L, low)
+        m5C := close
+    // last minute of the 5 min candle
+    if math.floor(time / 60000) % 5 == 4 and not m5Step and not m5Done
+        m5Step := true
+        h5 := m5H
+        l5 := m5L
+        c5 := m5C
+        m5Done := true
+rma5(src, len, on) =>
+    var float e = na
+    var float total = 0.0
+    var int cnt = 0
+    if on and not na(src)
+        if cnt < len
+            total := total + src
+            cnt := cnt + 1
+            if cnt == len
+                e := total / len
+        else
+            e := e + (src - e) / len
+    e
+avg5(arr, len) =>
+    float t = na
+    k = array.size(arr)
+    if k >= len
+        t := 0.0
+        for i = k - len to k - 1
+            t := t + array.get(arr, i)
+        t := t / len
+    t
+var float[] h5s = array.new_float()
+var float[] l5s = array.new_float()
+var float[] c5s = array.new_float()
+float prevC5 = na
+if m5Step
+    if array.size(c5s) > 0
+        prevC5 := array.get(c5s, array.size(c5s) - 1)
+    array.push(h5s, h5)
+    array.push(l5s, l5)
+    array.push(c5s, c5)
+    if array.size(c5s) > math.max(slowLen, math.max(fastLen, math.max(trendLen, blkPiv * 2 + 1)))
+        array.shift(h5s)
+        array.shift(l5s)
+        array.shift(c5s)
+tr5  = na(prevC5) ? h5 - l5 : math.max(h5 - l5, math.max(math.abs(h5 - prevC5), math.abs(l5 - prevC5)))
+atr5 = rma5(tr5, 14, m5Step)
+up5  = rma5(na(prevC5) ? na : math.max(c5 - prevC5, 0.0), rsiLen, m5Step)
+dn5  = rma5(na(prevC5) ? na : math.max(prevC5 - c5, 0.0), rsiLen, m5Step)
+rsi5 = dn5 == 0 ? 100.0 : 100.0 - 100.0 / (1.0 + up5 / dn5)
+var float fast5 = na
+var float slow5 = na
+var float trend5 = na
+var float[] majR5 = array.new_float()
+var float[] majS5 = array.new_float()
+bool buy5  = false
+bool sell5 = false
+if m5Step
+    pf = fast5
+    ps = slow5
+    fast5 := avg5(c5s, fastLen)
+    slow5 := avg5(c5s, slowLen)
+    trend5 := avg5(c5s, trendLen)
+    // major swing levels of the 5 min candles
+    k = array.size(h5s)
+    if k >= blkPiv * 2 + 1
+        mid = k - 1 - blkPiv
+        pH = array.get(h5s, mid)
+        pL = array.get(l5s, mid)
+        bool isH = true
+        bool isL = true
+        for j = 1 to blkPiv
+            if array.get(h5s, mid - j) > pH or array.get(h5s, mid + j) >= pH
+                isH := false
+            if array.get(l5s, mid - j) < pL or array.get(l5s, mid + j) <= pL
+                isL := false
+        if isH
+            array.push(majR5, pH)
+            if array.size(majR5) > blkKeep
+                array.shift(majR5)
+        if isL
+            array.push(majS5, pL)
+            if array.size(majS5) > blkKeep
+                array.shift(majS5)
+    bool nearR5 = false
+    bool nearS5 = false
+    if array.size(majR5) > 0
+        for i = array.size(majR5) - 1 to 0
+            lv = array.get(majR5, i)
+            if c5 > lv
+                array.remove(majR5, i)
+            else if lv - c5 <= atr5 * blkAtr
+                nearR5 := true
+    if array.size(majS5) > 0
+        for i = array.size(majS5) - 1 to 0
+            lv = array.get(majS5, i)
+            if c5 < lv
+                array.remove(majS5, i)
+            else if c5 - lv <= atr5 * blkAtr
+                nearS5 := true
+    ok5 = smaSigOn and barstate.isconfirmed and sigMinTf <= 5 and not na(ps) and not na(pf)
+    buy5  := ok5 and fast5 > slow5 and pf <= ps and (not useTrend or c5 > trend5) and (not confirm or (c5 > fast5 and c5 > slow5)) and (not blkOn or not nearR5) and (not rsiGuard or rsi5 < rsiHi)
+    sell5 := ok5 and fast5 < slow5 and pf >= ps and (not useTrend or c5 < trend5) and (not confirm or (c5 < fast5 and c5 < slow5)) and (not blkOn or not nearS5) and (not rsiGuard or rsi5 > rsiLo)
+
+buy  = buy5 or (upCross   and trendOK_L and confOK_L and sigOK and blkL and rsiL and smaTfOK)
+sell = sell5 or (downCross and trendOK_S and confOK_S and sigOK and blkS and rsiS and smaTfOK)
 
 plotshape(buy,  "BUY",  shape.triangleup,   location.belowbar, color=color.new(#00c853, 0), size=size.small)
 plotshape(sell, "SELL", shape.triangledown, location.abovebar, color=color.new(#ff1744, 0), size=size.small)
@@ -303,11 +437,13 @@ if dayEndOn and f15NewSess and timeframe.in_seconds() <= 3600 and array.size(tPx
 
 if showTS
     if buy
-        sp = math.min(slow, close - atr14 * minStopAtr)
-        newTrade(true, sp, close + (close - sp) * tgtR)
+        px = use5 ? c5 : close
+        sp = math.min(use5 ? slow5 : slow, px - (use5 ? atr5 : atr14) * minStopAtr)
+        newTrade(true, sp, px + (px - sp) * tgtR, px + (px - sp) * tgtR2, px + (px - sp) * tgtR3)
     if sell
-        sp = math.max(slow, close + atr14 * minStopAtr)
-        newTrade(false, sp, close - (sp - close) * tgtR)
+        px = use5 ? c5 : close
+        sp = math.max(use5 ? slow5 : slow, px + (use5 ? atr5 : atr14) * minStopAtr)
+        newTrade(false, sp, px - (sp - px) * tgtR, px - (sp - px) * tgtR2, px - (sp - px) * tgtR3)
     // track live trades
     for i = array.size(tPx) - 1 to 0
         if i >= 0 and i < array.size(tPx) and array.get(tDir, i) != 0
