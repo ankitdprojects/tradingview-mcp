@@ -13,11 +13,108 @@ pvoLine = pvoSlowEma != 0 ? ((pvoFastEma - pvoSlowEma) / pvoSlowEma) * 100 : 0.0
 pvoSig = ta.ema(pvoLine, sigPvo)
 pvoHist = pvoLine - pvoSig
 
-pvoDarkGreen = pvoHist >= 0 and pvoHist > pvoHist[1]
-pvoDarkRed   = pvoHist < 0 and pvoHist < pvoHist[1]
+// On a 1 min chart the signals come from 5 min candles built here from the 1 min candles.
+// On every other timeframe the chart's own candles are used.
+use5 = timeframe.isintraday and timeframe.multiplier == 1
+bucket = math.floor(time / 300000)
+var float bkId = na
+var float bkO = na
+var float bkH = na
+var float bkL = na
+var float bkC = na
+var float bkV = na
+var bool bkDone = true
+bool step5 = false
+float o5 = na
+float h5 = na
+float l5 = na
+float c5 = na
+float v5 = na
+if use5
+    // the last minute of the previous 5 min candle had no trades: finish that candle now
+    if not bkDone and bucket != bkId
+        step5 := true
+        o5 := bkO
+        h5 := bkH
+        l5 := bkL
+        c5 := bkC
+        v5 := bkV
+        bkDone := true
+    if na(bkId) or bucket != bkId
+        bkId := bucket
+        bkO := open
+        bkH := high
+        bkL := low
+        bkC := close
+        bkV := volume
+        bkDone := false
+    else
+        bkH := math.max(bkH, high)
+        bkL := math.min(bkL, low)
+        bkC := close
+        bkV := bkV + volume
+    // last minute of the 5 min candle
+    if math.floor(time / 60000) % 5 == 4 and not step5 and not bkDone
+        step5 := true
+        o5 := bkO
+        h5 := bkH
+        l5 := bkL
+        c5 := bkC
+        v5 := bkV
+        bkDone := true
 
-candleGreen = close > open
-candleRed   = close < open
+ema5(src, len, on) =>
+    var float e = na
+    var float total = 0.0
+    var int cnt = 0
+    if on and not na(src)
+        if cnt < len
+            total := total + src
+            cnt := cnt + 1
+            if cnt == len
+                e := total / len
+        else
+            e := e + (src - e) * 2 / (len + 1)
+    e
+
+fast5 = ema5(v5, fastPvo, step5)
+slow5 = ema5(v5, slowPvo, step5)
+line5 = slow5 != 0 ? ((fast5 - slow5) / slow5) * 100 : 0.0
+sig5  = ema5(line5, sigPvo, step5)
+hist5 = line5 - sig5
+
+var int count5 = 0
+var float lastHist5 = na
+var float lastLow5 = na
+var float lastHigh5 = na
+float prevHist5 = na
+float prevLow5 = na
+float prevHigh5 = na
+if step5
+    count5 := count5 + 1
+    prevHist5 := lastHist5
+    prevLow5 := lastLow5
+    prevHigh5 := lastHigh5
+    lastHist5 := hist5
+    lastLow5 := l5
+    lastHigh5 := h5
+
+// candle used for the signals
+sOpen  = use5 ? o5 : open
+sHigh  = use5 ? h5 : high
+sLow   = use5 ? l5 : low
+sClose = use5 ? c5 : close
+pLow   = use5 ? prevLow5 : low[1]
+pHigh  = use5 ? prevHigh5 : high[1]
+sIndex = use5 ? count5 : bar_index
+sHist  = use5 ? hist5 : pvoHist
+pHist  = use5 ? prevHist5 : pvoHist[1]
+
+pvoDarkGreen = sHist >= 0 and sHist > pHist
+pvoDarkRed   = sHist < 0 and sHist < pHist
+
+candleGreen = sClose > sOpen
+candleRed   = sClose < sOpen
 
 barOK = not noRepaint or barstate.isconfirmed
 
@@ -33,44 +130,44 @@ var bool slTrailed = false
 
 if longSignal and inTrade == 0
     inTrade := 1
-    entryBar := bar_index
-    entryPrice := close
-    stopLoss := low[1]
+    entryBar := sIndex
+    entryPrice := sClose
+    stopLoss := pLow
     initialRisk := math.max(entryPrice - stopLoss, syminfo.mintick)
     slTrailed := false
 else if shortSignal and inTrade == 0
     inTrade := -1
-    entryBar := bar_index
-    entryPrice := close
-    stopLoss := high[1]
+    entryBar := sIndex
+    entryPrice := sClose
+    stopLoss := pHigh
     initialRisk := math.max(stopLoss - entryPrice, syminfo.mintick)
     slTrailed := false
 
-barsInTrade = bar_index - entryBar
-timeframeMinutes = timeframe.isintraday ? timeframe.multiplier : 1
+barsInTrade = sIndex - entryBar
+timeframeMinutes = use5 ? 5 : timeframe.isintraday ? timeframe.multiplier : 1
 maxBars = math.max(1, math.floor(15 / timeframeMinutes))
 
 exitSignal = false
 
 if inTrade == 1
-    if not slTrailed and high >= entryPrice + initialRisk
+    if not slTrailed and sHigh >= entryPrice + initialRisk
         stopLoss := entryPrice
         slTrailed := true
-    if low <= stopLoss or barsInTrade >= maxBars
+    if sLow <= stopLoss or barsInTrade >= maxBars
         exitSignal := true
         inTrade := 0
 else if inTrade == -1
-    if not slTrailed and low <= entryPrice - initialRisk
+    if not slTrailed and sLow <= entryPrice - initialRisk
         stopLoss := entryPrice
         slTrailed := true
-    if high >= stopLoss or barsInTrade >= maxBars
+    if sHigh >= stopLoss or barsInTrade >= maxBars
         exitSignal := true
         inTrade := 0
 
 gapSize = markGap * nz(ta.atr(14), high - low)
 
-plotshape(longSignal and inTrade == 1 and bar_index == entryBar ? low - gapSize : na, title="Long Entry", style=shape.triangleup, location=location.absolute, color=color.green, size=size.small, text="Buy")
-plotshape(shortSignal and inTrade == -1 and bar_index == entryBar ? high + gapSize : na, title="Short Entry", style=shape.triangledown, location=location.absolute, color=color.red, size=size.small, text="Sell")
+plotshape(longSignal and inTrade == 1 and sIndex == entryBar ? low - gapSize : na, title="Long Entry", style=shape.triangleup, location=location.absolute, color=color.green, size=size.small, text="Buy")
+plotshape(shortSignal and inTrade == -1 and sIndex == entryBar ? high + gapSize : na, title="Short Entry", style=shape.triangledown, location=location.absolute, color=color.red, size=size.small, text="Sell")
 plotshape(exitSignal, title="Exit Marker", style=shape.xcross, location=location.absolute, color=color.orange, size=size.tiny, text="Exit")
 
 plot(inTrade != 0 ? entryPrice : na, "Entry Level", color=color.blue, style=plot.style_linebr)
