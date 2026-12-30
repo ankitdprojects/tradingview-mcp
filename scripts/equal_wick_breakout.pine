@@ -9,6 +9,10 @@ pivMode = input.string("Auto", "Pivot period", options=["Auto", "Daily", "Weekly
 maxHoldD = input.int(15, "Daily chart: exit after this many candles (0 = off)", minval=0)
 showPiv = input.bool(true, "Show pivot levels")
 
+// Prices are compared with a hair of slack so an exact touch (or a wick difference of exactly the
+// tolerance) always counts, instead of depending on floating-point rounding.
+tieEps = 0.0000001
+
 // ── Pivot points from the previous period, built from this chart's own candles (no request.security) ──
 tfSec = timeframe.in_seconds()
 pivSel = pivMode != "Auto" ? pivMode : tfSec < 86400 ? "Daily" : tfSec < 604800 ? "Monthly" : "Yearly"
@@ -62,7 +66,7 @@ pivReady = (not usePivT or not na(pivAbove)) and (not usePivS or not na(pivBelow
 upperWick = high - math.max(open, close)
 lowerWick = math.min(open, close) - low
 wickReference = math.max(upperWick, lowerWick)
-equalWicks = wickReference > 0 and math.abs(upperWick - lowerWick) <= wickReference * tolerancePct / 100.0
+equalWicks = wickReference > 0 and math.abs(upperWick - lowerWick) <= wickReference * tolerancePct / 100.0 + tieEps
 
 var float referenceHigh = na
 var bool waitingForBreakout = false
@@ -107,25 +111,25 @@ var float exitPrice = na
 // From the candle after the entry: stop first (a gap through it fills at the open), then the target,
 // and only then the trail, so one candle can never both lift the stop and exit on the lifted stop.
 if inTrade and bar_index > entryBar
-    if open <= currentSL
+    if open <= currentSL + tieEps
         slTriggered := true
         exitPrice := open
-    else if low <= currentSL
+    else if low <= currentSL + tieEps
         slTriggered := true
         exitPrice := currentSL
-    else if not na(targetPrice) and open >= targetPrice
+    else if not na(targetPrice) and open >= targetPrice - tieEps
         tpTriggered := true
         exitPrice := open
-    else if not na(targetPrice) and high >= targetPrice
+    else if not na(targetPrice) and high >= targetPrice - tieEps
         tpTriggered := true
         exitPrice := targetPrice
     else
         maxPriceReached := math.max(maxPriceReached, high)
 
         if not usePivT
-            if maxPriceReached >= entryPrice + 4.0 * r
+            if maxPriceReached >= entryPrice + 4.0 * r - tieEps
                 currentSL := math.max(currentSL, entryPrice + 3.5 * r)
-            else if maxPriceReached >= entryPrice + 2.0 * r
+            else if maxPriceReached >= entryPrice + 2.0 * r - tieEps
                 currentSL := math.max(currentSL, entryPrice + 1.5 * r)
 
         if maxHoldD > 0 and tfSec == 86400 and bar_index - entryBar >= maxHoldD and barstate.isconfirmed

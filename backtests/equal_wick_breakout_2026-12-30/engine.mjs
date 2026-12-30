@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+export const EPS = 1e-7;   // same slack as tieEps in the Pine script
 export const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 export const loadDaily = sym => JSON.parse(fs.readFileSync(path.join(HERE, 'data', sym + '.json'), 'utf-8'));
 export const universe = () => JSON.parse(fs.readFileSync(path.join(HERE, 'data', '_universe.json'), 'utf-8')).filter(r => r.bars >= 300);
@@ -26,7 +27,7 @@ export function signals(bars, tolPct = 10) {
   for (let i = 0; i < n; i++) {
     const [, o, h, l, c] = bars[i];
     const uw = h - Math.max(o, c), lw = Math.min(o, c) - l, ref = Math.max(uw, lw);
-    const e = ref > 0 && Math.abs(uw - lw) <= ref * tolPct / 100;
+    const e = ref > 0 && Math.abs(uw - lw) <= ref * tolPct / 100 + EPS;
     if (e) { refHigh = h; waiting = true; eq[i] = 1; }
     if (waiting && !e && c > refHigh) { brk[i] = 1; waiting = false; }
   }
@@ -83,16 +84,16 @@ export function trade(bars, lv, e, o) {
   let stop = sl, maxP = bars[e][2], exit = NaN, x = -1, why = '';
   for (let j = e + 1; j < bars.length; j++) {
     const [, O, H, Lo, C] = bars[j];
-    if (O <= stop) { exit = O; x = j; why = 'stop'; break; }
-    if (Lo <= stop) { exit = stop; x = j; why = 'stop'; break; }
-    if (O >= tgt) { exit = O; x = j; why = 'target'; break; }
-    if (H >= tgt) { exit = tgt; x = j; why = 'target'; break; }
+    if (O <= stop + EPS) { exit = O; x = j; why = 'stop'; break; }
+    if (Lo <= stop + EPS) { exit = stop; x = j; why = 'stop'; break; }
+    if (O >= tgt - EPS) { exit = O; x = j; why = 'target'; break; }
+    if (H >= tgt - EPS) { exit = tgt; x = j; why = 'target'; break; }
     maxP = Math.max(maxP, H);
     if (o.tp === 'trailR') {
-      if (maxP >= entry + 4 * r) stop = Math.max(stop, entry + 3.5 * r);
-      else if (maxP >= entry + 2 * r) stop = Math.max(stop, entry + 1.5 * r);
+      if (maxP >= entry + 4 * r - EPS) stop = Math.max(stop, entry + 3.5 * r);
+      else if (maxP >= entry + 2 * r - EPS) stop = Math.max(stop, entry + 1.5 * r);
     } else if (o.tp === 'ladder') {
-      while (ti < L.length && maxP >= L[ti]) { stop = Math.max(stop, ti > 0 && L[ti - 1] > entry ? L[ti - 1] : entry); ti++; }
+      while (ti < L.length && maxP >= L[ti] - EPS) { stop = Math.max(stop, ti > 0 && L[ti - 1] > entry ? L[ti - 1] : entry); ti++; }
     }
     if (o.maxHold && j - e >= o.maxHold) { exit = C; x = j; why = 'time'; break; }
   }
