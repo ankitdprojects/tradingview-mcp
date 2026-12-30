@@ -1,0 +1,871 @@
+[
+ {
+  "sym": "ADANIENT",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 2216,
+  "jumps": 1
+ },
+ {
+  "sym": "ADANIPORTS",
+  "grp": "N50",
+  "bars": 3692,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1826.7,
+  "jumps": 0
+ },
+ {
+  "sym": "APOLLOHOSP",
+  "grp": "N50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 9458,
+  "jumps": 0
+ },
+ {
+  "sym": "ASIANPAINT",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 2416.1001,
+  "jumps": 0
+ },
+ {
+  "sym": "AXISBANK",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1390.2,
+  "jumps": 0
+ },
+ {
+  "sym": "BAJAJ-AUTO",
+  "grp": "N50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 10480,
+  "jumps": 0
+ },
+ {
+  "sym": "BAJFINANCE",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1082.5,
+  "jumps": 0
+ },
+ {
+  "sym": "BAJAJFINSV",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1814,
+  "jumps": 0
+ },
+ {
+  "sym": "BEL",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 397.2,
+  "jumps": 0
+ },
+ {
+  "sym": "BHARTIARTL",
+  "grp": "N50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1951.7,
+  "jumps": 0
+ },
+ {
+  "sym": "CIPLA",
+  "grp": "N50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1506,
+  "jumps": 0
+ },
+ {
+  "sym": "COALINDIA",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 379.55,
+  "jumps": 0
+ },
+ {
+  "sym": "DRREDDY",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1333.6,
+  "jumps": 0
+ },
+ {
+  "sym": "EICHERMOT",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 8421.5,
+  "jumps": 0
+ },
+ {
+  "sym": "ETERNAL",
+  "grp": "N50",
+  "bars": 1339,
+  "from": "2021-07-23",
+  "to": "2026-12-30",
+  "last": 413.2,
+  "jumps": 0
+ },
+ {
+  "sym": "GRASIM",
+  "grp": "N50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 3107.5,
+  "jumps": 0
+ },
+ {
+  "sym": "HCLTECH",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1405.9,
+  "jumps": 0
+ },
+ {
+  "sym": "HDFCBANK",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 835.8,
+  "jumps": 0
+ },
+ {
+  "sym": "HDFCLIFE",
+  "grp": "N50",
+  "bars": 2249,
+  "from": "2017-11-17",
+  "to": "2026-12-30",
+  "last": 587.55,
+  "jumps": 0
+ },
+ {
+  "sym": "HEROMOTOCO",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 5262.5,
+  "jumps": 0
+ },
+ {
+  "sym": "HINDALCO",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 880.6,
+  "jumps": 0
+ },
+ {
+  "sym": "HINDUNILVR",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 2123.3,
+  "jumps": 0
+ },
+ {
+  "sym": "ICICIBANK",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1634.7,
+  "jumps": 0
+ },
+ {
+  "sym": "INDUSINDBK",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 987.95,
+  "jumps": 1
+ },
+ {
+  "sym": "INFY",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1086.1,
+  "jumps": 0
+ },
+ {
+  "sym": "ITC",
+  "grp": "N50",
+  "bars": 3695,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 295.05,
+  "jumps": 0
+ },
+ {
+  "sym": "JIOFIN",
+  "grp": "N50",
+  "bars": 826,
+  "from": "2023-08-21",
+  "to": "2026-12-30",
+  "last": 194.65,
+  "jumps": 0
+ },
+ {
+  "sym": "JSWSTEEL",
+  "grp": "N50",
+  "bars": 3688,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1291.9,
+  "jumps": 0
+ },
+ {
+  "sym": "KOTAKBANK",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 518.05,
+  "jumps": 0
+ },
+ {
+  "sym": "LT",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 4186,
+  "jumps": 0
+ },
+ {
+  "sym": "M&M",
+  "grp": "N50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 3425.8999,
+  "jumps": 0
+ },
+ {
+  "sym": "MARUTI",
+  "grp": "N50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 13049,
+  "jumps": 0
+ },
+ {
+  "sym": "NESTLEIND",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1285.9,
+  "jumps": 0
+ },
+ {
+  "sym": "NTPC",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 311.55,
+  "jumps": 0
+ },
+ {
+  "sym": "ONGC",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 213.3,
+  "jumps": 0
+ },
+ {
+  "sym": "POWERGRID",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 265.55,
+  "jumps": 0
+ },
+ {
+  "sym": "RELIANCE",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1215.8,
+  "jumps": 0
+ },
+ {
+  "sym": "SBILIFE",
+  "grp": "N50",
+  "bars": 2280,
+  "from": "2017-10-03",
+  "to": "2026-12-30",
+  "last": 1728,
+  "jumps": 0
+ },
+ {
+  "sym": "SBIN",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1076,
+  "jumps": 0
+ },
+ {
+  "sym": "SHRIRAMFIN",
+  "grp": "N50",
+  "bars": 3689,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 832.65,
+  "jumps": 0
+ },
+ {
+  "sym": "SUNPHARMA",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 2140,
+  "jumps": 0
+ },
+ {
+  "sym": "TATACONSUM",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1078.9,
+  "jumps": 0
+ },
+ {
+  "sym": "TATASTEEL",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 154.9,
+  "jumps": 0
+ },
+ {
+  "sym": "TCS",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 2495.2,
+  "jumps": 0
+ },
+ {
+  "sym": "TECHM",
+  "grp": "N50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 908.45,
+  "jumps": 0
+ },
+ {
+  "sym": "TITAN",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 4766.1001,
+  "jumps": 0
+ },
+ {
+  "sym": "TRENT",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 3308.7,
+  "jumps": 1
+ },
+ {
+  "sym": "ULTRACEMCO",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 11648,
+  "jumps": 0
+ },
+ {
+  "sym": "WIPRO",
+  "grp": "N50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 183.11,
+  "jumps": 0
+ },
+ {
+  "sym": "INDIGO",
+  "grp": "N50",
+  "bars": 2747,
+  "from": "2015-11-10",
+  "to": "2026-12-30",
+  "last": 5330,
+  "jumps": 0
+ },
+ {
+  "sym": "MAXHEALTH",
+  "grp": "N50",
+  "bars": 1571,
+  "from": "2020-08-21",
+  "to": "2026-12-30",
+  "last": 1102.6,
+  "jumps": 0
+ },
+ {
+  "sym": "ABB",
+  "grp": "NEXT50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 7506,
+  "jumps": 0
+ },
+ {
+  "sym": "ADANIGREEN",
+  "grp": "NEXT50",
+  "bars": 2105,
+  "from": "2018-06-18",
+  "to": "2026-12-30",
+  "last": 1041.5,
+  "jumps": 0
+ },
+ {
+  "sym": "ADANIPOWER",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 182.87,
+  "jumps": 0
+ },
+ {
+  "sym": "AMBUJACEM",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 318.35,
+  "jumps": 0
+ },
+ {
+  "sym": "BAJAJHLDNG",
+  "grp": "NEXT50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 11563,
+  "jumps": 0
+ },
+ {
+  "sym": "BANKBARODA",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 287.25,
+  "jumps": 1
+ },
+ {
+  "sym": "BPCL",
+  "grp": "NEXT50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 292.75,
+  "jumps": 0
+ },
+ {
+  "sym": "BRITANNIA",
+  "grp": "NEXT50",
+  "bars": 3687,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 4641.5,
+  "jumps": 0
+ },
+ {
+  "sym": "BOSCHLTD",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 2820,
+  "jumps": 0
+ },
+ {
+  "sym": "CANBK",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 120.2,
+  "jumps": 1
+ },
+ {
+  "sym": "CGPOWER",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 752,
+  "jumps": 0
+ },
+ {
+  "sym": "CHOLAFIN",
+  "grp": "NEXT50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1711.7,
+  "jumps": 0
+ },
+ {
+  "sym": "DABUR",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 365.85,
+  "jumps": 0
+ },
+ {
+  "sym": "DIVISLAB",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 13077,
+  "jumps": 0
+ },
+ {
+  "sym": "DLF",
+  "grp": "NEXT50",
+  "bars": 3687,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 781.45,
+  "jumps": 0
+ },
+ {
+  "sym": "DMART",
+  "grp": "NEXT50",
+  "bars": 2414,
+  "from": "2017-03-21",
+  "to": "2026-12-30",
+  "last": 3469.6001,
+  "jumps": 0
+ },
+ {
+  "sym": "GAIL",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 180.29,
+  "jumps": 0
+ },
+ {
+  "sym": "GODREJCP",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 831.2,
+  "jumps": 0
+ },
+ {
+  "sym": "HAL",
+  "grp": "NEXT50",
+  "bars": 2159,
+  "from": "2018-04-02",
+  "to": "2026-12-30",
+  "last": 5416.5,
+  "jumps": 0
+ },
+ {
+  "sym": "HAVELLS",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1013.6,
+  "jumps": 0
+ },
+ {
+  "sym": "HINDZINC",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 516.05,
+  "jumps": 0
+ },
+ {
+  "sym": "ICICIGI",
+  "grp": "NEXT50",
+  "bars": 2284,
+  "from": "2017-09-27",
+  "to": "2026-12-30",
+  "last": 1695,
+  "jumps": 0
+ },
+ {
+  "sym": "ICICIPRULI",
+  "grp": "NEXT50",
+  "bars": 111,
+  "from": "2026-07-17",
+  "to": "2026-12-28",
+  "last": 450,
+  "jumps": 0
+ },
+ {
+  "sym": "INDHOTEL",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 920.3,
+  "jumps": 0
+ },
+ {
+  "sym": "IOC",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 145.5,
+  "jumps": 0
+ },
+ {
+  "sym": "IRFC",
+  "grp": "NEXT50",
+  "bars": 1459,
+  "from": "2021-01-29",
+  "to": "2026-12-30",
+  "last": 74.33,
+  "jumps": 0
+ },
+ {
+  "sym": "JINDALSTEL",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1075.1,
+  "jumps": 0
+ },
+ {
+  "sym": "JSWENERGY",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 473.1,
+  "jumps": 0
+ },
+ {
+  "sym": "LICI",
+  "grp": "NEXT50",
+  "bars": 1140,
+  "from": "2022-05-17",
+  "to": "2026-12-30",
+  "last": 391.65,
+  "jumps": 0
+ },
+ {
+  "sym": "LODHA",
+  "grp": "NEXT50",
+  "bars": 1407,
+  "from": "2021-04-19",
+  "to": "2026-12-30",
+  "last": 1218.1,
+  "jumps": 0
+ },
+ {
+  "sym": "LTIM",
+  "grp": "NEXT50",
+  "bars": 0
+ },
+ {
+  "sym": "MOTHERSON",
+  "grp": "NEXT50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 164.89,
+  "jumps": 0
+ },
+ {
+  "sym": "NAUKRI",
+  "grp": "NEXT50",
+  "bars": 3692,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1134.8,
+  "jumps": 0
+ },
+ {
+  "sym": "PFC",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 303.2,
+  "jumps": 0
+ },
+ {
+  "sym": "PIDILITIND",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1580.7,
+  "jumps": 0
+ },
+ {
+  "sym": "PNB",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 141.82,
+  "jumps": 1
+ },
+ {
+  "sym": "RECLTD",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 273.45,
+  "jumps": 0
+ },
+ {
+  "sym": "SHREECEM",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 22215,
+  "jumps": 0
+ },
+ {
+  "sym": "SIEMENS",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 3721.8999,
+  "jumps": 0
+ },
+ {
+  "sym": "TATAPOWER",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 316.4,
+  "jumps": 0
+ },
+ {
+  "sym": "TORNTPHARM",
+  "grp": "NEXT50",
+  "bars": 3693,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 5099,
+  "jumps": 0
+ },
+ {
+  "sym": "TVSMOTOR",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 4331.3999,
+  "jumps": 0
+ },
+ {
+  "sym": "UNITDSPR",
+  "grp": "NEXT50",
+  "bars": 3690,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1320.7,
+  "jumps": 1
+ },
+ {
+  "sym": "VBL",
+  "grp": "NEXT50",
+  "bars": 2505,
+  "from": "2016-11-08",
+  "to": "2026-12-30",
+  "last": 410,
+  "jumps": 0
+ },
+ {
+  "sym": "VEDL",
+  "grp": "NEXT50",
+  "bars": 3694,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 218.1,
+  "jumps": 1
+ },
+ {
+  "sym": "ZYDUSLIFE",
+  "grp": "NEXT50",
+  "bars": 3687,
+  "from": "2012-01-02",
+  "to": "2026-12-30",
+  "last": 1297,
+  "jumps": 0
+ }
+]

@@ -1,0 +1,171 @@
+//@version=6
+indicator("Equal-Wick Breakout with Trailing SL/TP", overlay=true, max_labels_count=500)
+
+tolerancePct = input.float(10.0, "Wick equality tolerance (%)", minval=0.0, maxval=100.0, step=1.0)
+confirmedOnly = input.bool(true, "Entry only after the candle has closed", tooltip="The breakout is read from the finished candle and the entry price is that candle's close, so an Entry mark never disappears.")
+targetMode = input.string("Pivot point", "Target", options=["Pivot point", "R multiples (original trail)"], tooltip="Pivot point: exit at the next pivot level above the entry.\nR multiples: no fixed exit, the stop moves to +1.5R once +2R is reached and to +3.5R once +4R is reached.")
+stopMode = input.string("Pivot point", "Stop loss", options=["Pivot point", "Previous candle low"], tooltip="Pivot point: the nearest pivot level below the entry.\nPrevious candle low: the low of the candle before the breakout candle.")
+pivMode = input.string("Auto", "Pivot period", options=["Auto", "Daily", "Weekly", "Monthly", "Yearly"], tooltip="Auto: intraday chart = previous day, daily chart = previous month, weekly or monthly chart = previous year.")
+maxHoldD = input.int(15, "Daily chart: exit after this many candles (0 = off)", minval=0)
+showPiv = input.bool(true, "Show pivot levels")
+
+// ── Pivot points from the previous period, built from this chart's own candles (no request.security) ──
+tfSec = timeframe.in_seconds()
+pivSel = pivMode != "Auto" ? pivMode : tfSec < 86400 ? "Daily" : tfSec < 604800 ? "Monthly" : "Yearly"
+newDay = dayofmonth != dayofmonth[1] or month != month[1] or year != year[1]
+newPer = pivSel == "Daily" ? newDay : pivSel == "Weekly" ? weekofyear != weekofyear[1] : pivSel == "Monthly" ? (month != month[1] or year != year[1]) : year != year[1]
+
+var float curH = na
+var float curL = na
+var float prvH = na
+var float prvL = na
+var float prvC = na
+
+if newPer and not na(curH)
+    prvH := curH
+    prvL := curL
+    prvC := close[1]
+    curH := high
+    curL := low
+else
+    curH := na(curH) ? high : math.max(curH, high)
+    curL := na(curL) ? low : math.min(curL, low)
+
+pp = (prvH + prvL + prvC) / 3.0
+pivR1 = pp * 2 - prvL
+pivS1 = pp * 2 - prvH
+pivR2 = pp + (prvH - prvL)
+pivS2 = pp - (prvH - prvL)
+pivR3 = pp * 2 + (prvH - 2 * prvL)
+pivS3 = pp * 2 - (2 * prvH - prvL)
+pivR4 = pp * 3 + (prvH - 3 * prvL)
+pivS4 = pp * 3 - (3 * prvH - prvL)
+pivR5 = pp * 4 + (prvH - 4 * prvL)
+pivS5 = pp * 4 - (4 * prvH - prvL)
+
+// Nearest pivot level above and below the close (a level closer than 0.05% is skipped).
+float pivAbove = na
+float pivBelow = na
+if not na(pp)
+    pivLevels = array.from(pivS5, pivS4, pivS3, pivS2, pivS1, pp, pivR1, pivR2, pivR3, pivR4, pivR5)
+    for i = 0 to array.size(pivLevels) - 1
+        lvl = array.get(pivLevels, i)
+        if lvl < close * 0.9995
+            pivBelow := lvl
+        if na(pivAbove) and lvl > close * 1.0005
+            pivAbove := lvl
+
+usePivT = targetMode == "Pivot point"
+usePivS = stopMode == "Pivot point"
+pivReady = (not usePivT or not na(pivAbove)) and (not usePivS or not na(pivBelow))
+
+upperWick = high - math.max(open, close)
+lowerWick = math.min(open, close) - low
+wickReference = math.max(upperWick, lowerWick)
+equalWicks = wickReference > 0 and math.abs(upperWick - lowerWick) <= wickReference * tolerancePct / 100.0
+
+var float referenceHigh = na
+var bool waitingForBreakout = false
+
+if equalWicks
+    referenceHigh := high
+    waitingForBreakout := true
+
+breakout = waitingForBreakout and not equalWicks and close > referenceHigh and (not confirmedOnly or barstate.isconfirmed)
+if breakout
+    waitingForBreakout := false
+
+var bool inTrade = false
+var float entryPrice = na
+var float initialSL = na
+var float currentSL = na
+var float r = na
+var float maxPriceReached = na
+var float targetPrice = na
+var int entryBar = na
+
+var line slLine = na
+var line tp2Line = na
+var line tp4Line = na
+
+if breakout and not inTrade and pivReady
+    inTrade := true
+    entryPrice := close
+    initialSL := usePivS ? pivBelow : low[1]
+    currentSL := initialSL
+    r := math.max(entryPrice - initialSL, syminfo.mintick)
+    targetPrice := usePivT ? pivAbove : na
+    maxPriceReached := high
+    entryBar := bar_index
+    label.new(bar_index, low, "Entry: " + str.tostring(entryPrice, "#.##"), style=label.style_label_up, color=color.green, textcolor=color.white, size=size.tiny)
+
+slTriggered = false
+tpTriggered = false
+timeExit = false
+var float exitPrice = na
+
+// From the candle after the entry: stop first (a gap through it fills at the open), then the target,
+// and only then the trail, so one candle can never both lift the stop and exit on the lifted stop.
+if inTrade and bar_index > entryBar
+    if open <= currentSL
+        slTriggered := true
+        exitPrice := open
+    else if low <= currentSL
+        slTriggered := true
+        exitPrice := currentSL
+    else if not na(targetPrice) and open >= targetPrice
+        tpTriggered := true
+        exitPrice := open
+    else if not na(targetPrice) and high >= targetPrice
+        tpTriggered := true
+        exitPrice := targetPrice
+    else
+        maxPriceReached := math.max(maxPriceReached, high)
+
+        if not usePivT
+            if maxPriceReached >= entryPrice + 4.0 * r
+                currentSL := math.max(currentSL, entryPrice + 3.5 * r)
+            else if maxPriceReached >= entryPrice + 2.0 * r
+                currentSL := math.max(currentSL, entryPrice + 1.5 * r)
+
+        if maxHoldD > 0 and tfSec == 86400 and bar_index - entryBar >= maxHoldD and barstate.isconfirmed
+            timeExit := true
+            exitPrice := close
+
+    if slTriggered or tpTriggered or timeExit
+        inTrade := false
+        entryPrice := na
+        initialSL := na
+        currentSL := na
+        r := na
+        maxPriceReached := na
+        targetPrice := na
+        entryBar := na
+
+barcolor(equalWicks ? color.yellow : na)
+plotshape(breakout, title="Breakout entry", style=shape.triangleup, location=location.belowbar, color=color.green, size=size.small, text="Entry")
+
+plotshape(slTriggered, title="SL Hit Exit", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small, text="SL Hit")
+plotshape(tpTriggered, title="Target Hit Exit", style=shape.triangledown, location=location.abovebar, color=color.blue, size=size.small, text="Target")
+plotshape(timeExit, title="Time Exit", style=shape.triangledown, location=location.abovebar, color=color.gray, size=size.small, text="Time exit")
+
+if slTriggered
+    label.new(bar_index, high, "SL Exit: " + str.tostring(exitPrice, "#.##"), style=label.style_label_down, color=color.red, textcolor=color.white, size=size.tiny)
+if tpTriggered
+    label.new(bar_index, high, "Target Exit: " + str.tostring(exitPrice, "#.##"), style=label.style_label_down, color=color.blue, textcolor=color.white, size=size.tiny)
+if timeExit
+    label.new(bar_index, high, "Time Exit: " + str.tostring(exitPrice, "#.##"), style=label.style_label_down, color=color.gray, textcolor=color.white, size=size.tiny)
+
+plot(inTrade ? currentSL : na, title="Active / Trailed Stop Loss", color=color.red, linewidth=2, style=plot.style_linebr)
+plot(inTrade and not usePivT ? entryPrice + 2.0 * r : na, title="1:2 Target Level", color=color.blue, linewidth=1, style=plot.style_linebr)
+plot(inTrade and not usePivT ? entryPrice + 4.0 * r : na, title="1:4 Target Level", color=color.purple, linewidth=1, style=plot.style_linebr)
+plot(inTrade and usePivT ? targetPrice : na, title="Pivot Target", color=color.green, linewidth=2, style=plot.style_linebr)
+
+pivShow = showPiv and not newPer
+plot(pivShow ? pp : na, title="Pivot P", color=color.new(color.orange, 20), linewidth=1, style=plot.style_linebr)
+plot(pivShow ? pivR1 : na, title="Pivot R1", color=color.new(color.teal, 40), linewidth=1, style=plot.style_linebr)
+plot(pivShow ? pivR2 : na, title="Pivot R2", color=color.new(color.teal, 40), linewidth=1, style=plot.style_linebr)
+plot(pivShow ? pivR3 : na, title="Pivot R3", color=color.new(color.teal, 40), linewidth=1, style=plot.style_linebr)
+plot(pivShow ? pivS1 : na, title="Pivot S1", color=color.new(color.maroon, 40), linewidth=1, style=plot.style_linebr)
+plot(pivShow ? pivS2 : na, title="Pivot S2", color=color.new(color.maroon, 40), linewidth=1, style=plot.style_linebr)
+plot(pivShow ? pivS3 : na, title="Pivot S3", color=color.new(color.maroon, 40), linewidth=1, style=plot.style_linebr)

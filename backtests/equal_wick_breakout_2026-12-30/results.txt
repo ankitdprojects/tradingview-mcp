@@ -1,0 +1,31 @@
+
+===== DAILY (max 15 trading days) | tolerance 10% | 95 stocks =====
+bars 325646 | equal-wick candles 21588 (6.6%) | breakout signals 12989
+variant | trades | win% | avgWin% | avgLoss% | W/L | net%/trade (±se) | Rs/trade | PF | maxDD Rs | hold | ANY-BAR entry: win% net%/trade
+A | 10515 | 43.0 | +5.81 | -3.68 | 1.58 | +0.40 (±0.06) | +78 | 1.19 | 196169 | 8.2 | 35.0 +0.04 (n=244899)  [exits stop 7717 target 0 time 2798; skipped 0, still open 6]
+B | 11835 | 51.9 | +2.38 | -2.66 | 0.89 | -0.05 (±0.03) | -9 | 0.96 | 181239 | 3.5 | 50.1 -0.08 (n=319120)  [exits stop 5131 target 6202 time 502; skipped 124, still open 5]
+C | 11044 | 21.9 | +7.26 | -1.86 | 3.91 | +0.14 (±0.05) | +28 | 1.10 | 183005 | 6.0 | 21.2 +0.08 (n=319063)  [exits stop 9075 target 0 time 1969; skipped 110, still open 5]
+D | 11652 | 57.5 | +2.61 | -3.49 | 0.75 | +0.02 (±0.04) | +4 | 1.01 | 167299 | 4.1 | 40.3 -0.14 (n=244035)  [exits stop 4437 target 6617 time 598; skipped 116, still open 5]
+E | 10660 | 43.7 | +5.36 | -3.68 | 1.46 | +0.27 (±0.05) | +53 | 1.13 | 167724 | 7.0 | 31.9 -0.03 (n=242656)  [exits stop 5404 target 3373 time 1883; skipped 216, still open 6]
+F | 10777 | 39.4 | +5.29 | -3.13 | 1.69 | +0.19 (±0.05) | +37 | 1.10 | 188184 | 6.6 | 38.1 +0.10 (n=318352)  [exits stop 5702 target 2853 time 2222; skipped 147, still open 8]
+G | 10724 | 43.2 | +5.70 | -3.70 | 1.54 | +0.36 (±0.05) | +72 | 1.17 | 158078 | 7.4 | 36.1 -0.08 (n=244918)  [exits stop 5415 target 3091 time 2218; skipped 0, still open 6]
+
+===== WEEKLY (no time stop) | tolerance 10% | 95 stocks =====
+bars 69037 | equal-wick candles 4122 (6.0%) | breakout signals 2741
+variant | trades | win% | avgWin% | avgLoss% | W/L | net%/trade (±se) | Rs/trade | PF | maxDD Rs | hold | ANY-BAR entry: win% net%/trade
+A | 1705 | 42.9 | +18.15 | -8.66 | 2.10 | +2.85 (±0.40) | +557 | 1.58 | 126507 | 12.8 | 36.9 +1.19 (n=50727)  [exits stop 1705 target 0 time 0; skipped 0, still open 48]
+B | 2125 | 55.2 | +8.91 | -7.32 | 1.22 | +1.63 (±0.26) | +320 | 1.50 | 123404 | 6.3 | 56.2 +2.06 (n=62925)  [exits stop 942 target 1183 time 0; skipped 194, still open 12]
+C | 1222 | 20.2 | +55.20 | -4.74 | 11.66 | +7.38 (±1.27) | +1464 | 2.98 | 102050 | 18.9 | 19.2 +5.81 (n=60585)  [exits stop 1222 target 0 time 0; skipped 183, still open 59]
+D | 2129 | 55.0 | +9.51 | -8.00 | 1.19 | +1.64 (±0.25) | +320 | 1.46 | 118333 | 6.3 | 39.2 +1.05 (n=49576)  [exits stop 947 target 1182 time 0; skipped 195, still open 18]
+E | 1836 | 42.2 | +19.14 | -8.35 | 2.29 | +3.24 (±0.37) | +634 | 1.68 | 148181 | 10.9 | 31.5 +2.00 (n=49155)  [exits stop 1062 target 774 time 0; skipped 212, still open 34]
+F | 1482 | 45.0 | +25.37 | -9.75 | 2.60 | +6.06 (±0.59) | +1182 | 2.13 | 141763 | 17.5 | 43.9 +6.73 (n=61146)  [exits stop 815 target 667 time 0; skipped 200, still open 42]
+G | 2038 | 43.7 | +17.89 | -8.68 | 2.06 | +2.94 (±0.33) | +573 | 1.60 | 137916 | 10.4 | 38.0 +1.40 (n=51343)  [exits stop 1147 target 891 time 0; skipped 0, still open 32]
+
+Variants:
+  A original: stop = prev candle low, trail to +1.5R at 2R / +3.5R at 4R
+  B pivot: stop = pivot below, target = next pivot above
+  C pivot ladder: stop = pivot below, trails pivot by pivot
+  D stop = prev candle low, target = next pivot above
+  E stop = prev candle low, target = next pivot at least 1R away
+  F pivot stop + pivot target at least 1R away
+  G stop = prev candle low, fixed 2R target
